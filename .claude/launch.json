@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "app1",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["nx", "dev", "app1"],
+      "port": 3000
+    }
+  ]
+}
