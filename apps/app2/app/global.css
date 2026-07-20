@@ -1,0 +1,38 @@
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #16202c;
+  background: #f4f6fb;
+}
+
+.app2 {
+  max-width: 480px;
+  margin: 4rem auto;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid #dbe2ec;
+  border-radius: 0.75rem;
+}
+
+.app2 h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+.muted {
+  color: #5b6b7c;
+  font-size: 0.9rem;
+}
+
+code {
+  background: #eef2f8;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+}
