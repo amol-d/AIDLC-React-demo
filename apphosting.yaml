@@ -1,0 +1,16 @@
+# Firebase App Hosting — base config (SSR Next.js).
+# Per-environment overrides live in apphosting.<env>.yaml.
+#
+# Monorepo note: set the backend's root directory to the repo root and build
+# app1 via the workspace (see Documentation/setup/firebase-apphosting.md).
+
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+
+env:
+  - variable: NEXT_PUBLIC_APP_FLAVOR
+    value: dev
+    availability:
+      - BUILD
+      - RUNTIME

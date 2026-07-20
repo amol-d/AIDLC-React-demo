@@ -1,0 +1,31 @@
+name: Claude Code Review
+
+# AI review on PRs. Skips cleanly when ANTHROPIC_API_KEY is absent.
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        run: |
+          if [ -n "${{ secrets.ANTHROPIC_API_KEY }}" ]; then
+            echo "has=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Review with Claude
+        if: steps.key.outputs.has == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Apply the code-review skill's checklist and post a PR review.
+          prompt: 'Review this PR against .claude/skills/code-review/SKILL.md and CLAUDE.md. Post findings grouped by severity.'

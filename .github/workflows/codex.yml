@@ -1,0 +1,40 @@
+name: Codex
+
+# OpenAI AIDLC path. Runs only when @codex is mentioned AND OPENAI_API_KEY
+# is present (so it skips cleanly when unconfigured).
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  codex:
+    if: contains(github.event.comment.body, '@codex')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: key
+        run: |
+          if [ -n "${{ secrets.OPENAI_API_KEY }}" ]; then
+            echo "has=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Node
+        if: steps.key.outputs.has == 'true'
+        uses: ./.github/actions/node-setup
+      - name: Run Codex agent
+        if: steps.key.outputs.has == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          # The Codex CLI implements the requested change following AGENTS.md
+          # + .claude/skills/feature-development, then opens a PR into dev.
+          pnpm dlx @openai/codex exec --full-auto "$COMMENT_BODY"

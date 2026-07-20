@@ -1,0 +1,37 @@
+name: Deploy PREPROD
+
+on:
+  push:
+    branches: [preprod]
+  workflow_dispatch:
+
+jobs:
+  check-secrets:
+    runs-on: ubuntu-latest
+    outputs:
+      firebase: ${{ steps.check.outputs.firebase }}
+    steps:
+      - id: check
+        run: |
+          if [ -n "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" ] && [ -n "${{ secrets.FIREBASE_PROJECT_ID }}" ]; then
+            echo "firebase=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "firebase=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  rollout:
+    needs: check-secrets
+    if: needs.check-secrets.outputs.firebase == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-setup
+      - name: Create App Hosting rollout (app1-preprod)
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          pnpm dlx firebase-tools apphosting:rollouts:create app1-preprod \
+            --project "$FIREBASE_PROJECT_ID" --git-branch preprod --non-interactive

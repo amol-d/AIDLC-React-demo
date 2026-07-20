@@ -1,0 +1,7 @@
+# DEV backend overrides (branch: dev, backend: app1-dev).
+env:
+  - variable: NEXT_PUBLIC_APP_FLAVOR
+    value: dev
+    availability:
+      - BUILD
+      - RUNTIME

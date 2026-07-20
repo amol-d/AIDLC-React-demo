@@ -1,0 +1,40 @@
+name: OpenAI Code Review
+
+# AI review on PRs via the Codex CLI. Skips cleanly when OPENAI_API_KEY is absent.
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: key
+        run: |
+          if [ -n "${{ secrets.OPENAI_API_KEY }}" ]; then
+            echo "has=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Node
+        if: steps.key.outputs.has == 'true'
+        uses: ./.github/actions/node-setup
+      - name: Review with Codex
+        if: steps.key.outputs.has == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          DIFF=$(git diff origin/${{ github.event.pull_request.base.ref }}...HEAD)
+          REVIEW=$(printf '%s' "$DIFF" | pnpm dlx @openai/codex exec \
+            "Review this diff against .claude/skills/code-review/SKILL.md and CLAUDE.md. List findings by severity.")
+          gh pr comment "$PR_NUMBER" --body "$REVIEW"

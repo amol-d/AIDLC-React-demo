@@ -1,0 +1,22 @@
+# INERT SNIPPET — not a standalone workflow. Shows how to extend claude.yml so
+# the agent can read Figma frames/design tokens via the Figma MCP server.
+# Activation: merge these steps into .github/workflows/claude.yml and add
+# FIGMA_ACCESS_TOKEN. See Documentation/setup/integrations-jira-slack-figma.md.
+#
+#   - name: Run Claude Code agent (with Figma MCP)
+#     if: steps.key.outputs.has == 'true'
+#     uses: anthropics/claude-code-action@v1
+#     with:
+#       anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+#       mcp_config: |
+#         {
+#           "mcpServers": {
+#             "figma": {
+#               "command": "npx",
+#               "args": ["-y", "figma-developer-mcp", "--stdio"],
+#               "env": { "FIGMA_API_KEY": "${{ secrets.FIGMA_ACCESS_TOKEN }}" }
+#             }
+#           }
+#         }
+#
+# Reference a Figma file/frame URL in the issue for the agent to pull design details.

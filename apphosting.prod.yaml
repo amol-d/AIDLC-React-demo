@@ -1,0 +1,7 @@
+# PROD backend overrides (branch: main, backend: app1-prod).
+env:
+  - variable: NEXT_PUBLIC_APP_FLAVOR
+    value: prod
+    availability:
+      - BUILD
+      - RUNTIME

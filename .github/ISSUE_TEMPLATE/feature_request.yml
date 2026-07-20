@@ -1,0 +1,40 @@
+name: Feature request (mini-PRD)
+description: Describe a feature for an AI agent to implement via the AIDLC flow.
+title: '[Feature] '
+labels: [feature]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fill this in, then mention **@codex** or **@claude** in a comment to have an
+        agent implement it following `.claude/skills/feature-development`.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / goal
+      description: What outcome do you want, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: screens
+    attributes:
+      label: Screens / routes affected
+      description: e.g. /login, /home, /settings, or a new route.
+  - type: textarea
+    id: data
+    attributes:
+      label: Data / API
+      description: Endpoints, request/response shape, or "none".
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Bullet list of what "done" looks like (used for tests).
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target environment
+      description: dev / preprod / prod (defaults to dev)
+      placeholder: dev

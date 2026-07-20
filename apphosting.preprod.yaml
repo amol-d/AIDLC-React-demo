@@ -1,0 +1,7 @@
+# PREPROD backend overrides (branch: preprod, backend: app1-preprod).
+env:
+  - variable: NEXT_PUBLIC_APP_FLAVOR
+    value: preprod
+    availability:
+      - BUILD
+      - RUNTIME

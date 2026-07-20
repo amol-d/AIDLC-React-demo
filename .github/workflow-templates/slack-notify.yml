@@ -1,0 +1,24 @@
+# INERT TEMPLATE — not active until copied into .github/workflows/.
+# Activation: copy to .github/workflows/slack-notify.yml and add SLACK_WEBHOOK_URL.
+# See Documentation/setup/integrations-jira-slack-figma.md.
+
+name: Slack notify
+
+on:
+  workflow_run:
+    workflows: [Deploy DEV, Deploy PREPROD, Deploy PROD]
+    types: [completed]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Slack
+        uses: slackapi/slack-github-action@v2
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "text": "${{ github.event.workflow_run.name }} — ${{ github.event.workflow_run.conclusion }} (${{ github.event.workflow_run.head_branch }})"
+            }
