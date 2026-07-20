@@ -1,0 +1,21 @@
+name: Node setup
+description: Enable the pinned pnpm, install the Node version from .nvmrc, and install dependencies.
+
+runs:
+  using: composite
+  steps:
+    # corepack ships with the runner's Node and activates the pnpm version
+    # pinned in package.json's "packageManager" field.
+    - name: Enable corepack (pnpm)
+      shell: bash
+      run: corepack enable
+
+    # Single source of truth for the Node version: .nvmrc (see node-upgrade skill).
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
